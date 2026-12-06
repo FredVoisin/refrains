@@ -236,7 +236,8 @@ also the [README](../README.md#if-the-system-refrains-is-not-found).
        dist-multi-edit, dist-structure, dist-graph, dist-set,
        dist-jaccard-bin
 ;;  3.3 QUANTIFY : self information, diversity
-       histogram, entropy, self-info, inner-dynamic, graph-length
+       histogram, entropy, self-info, inner-dynamic, information-dynamics,
+       graph-length
 ;;; 4. READ/WRITE files
        read-text, write-list, display-list, seq>plot, seq>abc, seq>ly, graph>dot,
        dendrogram>dot
@@ -1559,7 +1560,9 @@ Estimation of the entropy of a set of data or of a sequence.
 - `shannon-e`: natural logarithm;
 - `conditional`: conditional entropy H(xₜ₊₁ | xₜ), in base 2;
 - `cond-sh`: the entropy of the pairs of successive symbols divided by 2, in
-  base n (experimental).
+  base n (experimental);
+- `pir`: the predictive information rate of the first-order Markov model, in
+  base 2 (Abdallah & Plumbley 2009).
 
 The Shannon entropy of a random sequence of two symbols tends to 1.0. It is 1
 when the symbols are exactly — and globally — equiprobable, and 0 when a
@@ -1587,6 +1590,20 @@ not consider their arrangement. The two other modes look at the
   sequence rather than by the number of pairs, which moves it a little away
   from the entropy of the pairs on short sequences.
 
+Mode `pir` measures something else than uncertainty: the **predictive
+information rate** (PIR) of Abdallah & Plumbley (2009), H(P²) − H(P), P the
+matrix of the transitions estimated on the sequence. It is the information the
+present brings about the future when the past is known. It is 0 for a
+perfectly predictable sequence (`abcabc…`) as for a random one, and maximal
+between the two: a measure of the "interest" of a sequence, between
+repetition and noise. The states are weighted by the stationary distribution
+of P, as in Abdallah & Plumbley, which makes the PIR always positive or zero;
+the row of a symbol never followed by anything (seen only at the end) is
+replaced by the frequencies of the symbols, as if the sequence started again.
+See also
+[`information-dynamics`](#information-dynamics-seq-key-measure-alpha-forget-test),
+the same information, event by event.
+
 `:window` and `:step` follow the evolution of the entropy along the sequence:
 the entropy of each window is returned, in a list. They are described as for
 the filters (see the windows, in 1.2); by default, `:step` is `1.0`, windows
@@ -1602,6 +1619,9 @@ is always a float (or a list of floats).
 (entropy '(a b a b a b) :mode :conditional)    ;=> 0.0
 (entropy '(a a b b) :mode :conditional)        ;=> 0.66666675
 (entropy '(a b a b a b) :mode :cond-sh)        ;=> 0.5141604
+(entropy '(a b c a b c a b c) :mode :pir)      ;=> 0.0   ; predictable
+(entropy '(a b a c a d a e f g h a b a c a k a m n o) :mode :pir)
+;=> 0.489035
 (entropy '(a b a b a a a a) :window 1/4)       ;=> (1.0 1.0 0.0 0.0)
 (entropy '(a b a b a a a a) :window 4 :step 1/2)
 ;=> (1.0 0.8112781 0.0)   ; abab, abaa, aaaa
@@ -1640,6 +1660,55 @@ returned.
 ```lisp
 (inner-dynamic '(a b a c a d a e))   ;=> (34 24 25 125 17 145 10 154)
 ```
+
+#### `information-dynamics (seq &key measure alpha forget test)`
+
+The information dynamics of a sequence, event by event, for a listener that
+learns it while listening (Abdallah & Plumbley 2009). The listener follows the
+sequence with a first-order Markov model that it learns as it goes: at each
+element x, after z, it measures with the model learnt so far, then learns the
+transition from z to x. One value per element, in bits, according to
+`:measure` (a symbol of any package, a keyword or a string):
+
+- `surprise` (default): −log₂ p(x|z), the surprise of x after z;
+- `uncertainty`: the entropy of the prediction made after z, before x;
+- `predictive-info`: KL(p(Y|x) ‖ p(Y|z)), what x tells about the next
+  element Y;
+- `all`: the list (surprise uncertainty predictive-info) of each element.
+
+The first element has no value (`nil`): nothing precedes it. The listener
+knows the alphabet of the sequence from the start: a new element has the
+surprise log₂ n, n the number of distinct elements. `:alpha` (1 by default)
+smooths its probabilities: at the start, everything is possible; the smaller
+it is, the more the listener trusts what it has heard. `:forget` (1 by
+default, at most 1) multiplies its counts at each element: below 1, it
+forgets little by little and adapts to changes. `:test` is the identity of the
+elements (`#'equalp` by default).
+
+It completes `inner-dynamic`, Aralla's energy profile, which is also one value
+per element: `inner-dynamic` measures the novelty with respect to the whole
+memory, the surprise the gap to a prediction. On the sequence of the example
+below, `inner-dynamic` strongly marks the *return* of `a b` (3218), whereas
+the surprise *falls* to 1 bit when the motif `a b a c` is recognized, then
+rises above 6 bits on `k` and `m`, which break the motif.
+
+```lisp
+(information-dynamics '(a b a c a d a e f g h a b a c a k a m n o) :alpha 0.1)
+;=> (NIL 3.5849626 3.5849626 4.4594316 3.5849626 4.9999995 3.5849626 5.3923173
+;    3.5849626 3.5849626 3.5849626 3.5849626 2.2410078 1.0 2.4947643 1.0 6.1699247
+;    3.5849626 6.357552 3.5849626 3.5849626)
+(inner-dynamic '(a b a c a d a e f g h a b a c a k a m n o))
+;=> (126 103 107 542 102 735 99 913 1204 78 64 3218 1034 40 153 30 4279 21 1318
+;    7279 6)
+(information-dynamics '(a b a c a b a c) :alpha 0.1 :measure :uncertainty)
+;=> (NIL 1.5849626 1.5849626 0.7732284 1.5849626 1.2145405 0.7732284 1.0961392)
+```
+
+Reference: S. A. Abdallah & M. D. Plumbley, "Information Dynamics and the
+Perception of Temporal Structure", in Mayor, Ruh & Plunkett (ed.),
+*Connectionist Models of Behaviour and Cognition II*, World Scientific, 2009,
+p. 179-190. The functions come from neuromuse (`src/maths.lisp`), which gives
+the same values, in nats.
 
 #### `graph-length (graph)`
 
@@ -2041,7 +2110,7 @@ fundamental frequency, sonogram of the black redstart).
 
 ## List of functions
 
-The list of the 58 exported functions, with their arguments and docstrings, is
+The list of the 59 exported functions, with their arguments and docstrings, is
 in [refrains-functions.md](refrains-functions.md).
 
 Two minimum spanning trees link these functions by their names and by their

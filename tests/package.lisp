@@ -36,7 +36,7 @@
                 #:dist-edit #:dist-multi-edit #:dist-structure #:dist-graph
                 #:dist-set #:dist-jaccard-bin
                 ;; information
-                #:histogram #:entropy #:self-info #:inner-dynamic
+                #:histogram #:entropy #:self-info #:inner-dynamic #:information-dynamics
                 ;; classification
                 #:mark-position #:mark-list #:mark-structure #:motif-structure
                 #:motif-position #:motif-list #:motif-group #:class-num #:class-sym

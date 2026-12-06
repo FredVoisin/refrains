@@ -58,7 +58,7 @@
    #:dist-euclidean #:dist-cityblock #:dist-hamming #:dist-edit
    #:dist-multi-edit #:dist-structure #:dist-graph
    #:dist-set #:dist-jaccard-bin
-   #:histogram #:entropy #:self-info #:inner-dynamic
+   #:histogram #:entropy #:self-info #:inner-dynamic #:information-dynamics
    #:graph-length
    ;; 4. read/write
    #:read-text #:write-list #:display-list #:seq>plot #:seq>abc #:seq>ly #:graph>dot #:dendrogram>dot

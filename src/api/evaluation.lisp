@@ -218,7 +218,9 @@ shannon-n: Shannon entropy in base n, the number of distinct elements (from 0 to
 shannon-e: Shannon entropy with the natural logarithm;
 conditional: conditional entropy H(x(t+1) | x(t)) in base 2, the uncertainty on an element knowing the previous one
 (0 for a periodic sequence);
-cond-sh: the entropy of the pairs of successive elements divided by 2, in base n (experimental).
+cond-sh: the entropy of the pairs of successive elements divided by 2, in base n (experimental);
+pir: the predictive information rate H(P^2) - H(P) of the first-order Markov model of <data>, in base 2 (Abdallah
+& Plumbley 2009): 0 for a periodic sequence as for a random one, maximal between the two (see information-dynamics).
 :window: an integer, a number of positions, or a ratio or a float in ]0, 1], a part of the length of <data>:
 the list of the entropies of the windows; :step: an integer, a number of positions, or a ratio or a float in ]0, 1],
 a part of the window (1.0 by default: windows end to end). The last window ends at the last position.
@@ -234,7 +236,10 @@ a part of the window (1.0 by default: windows end to end). The last window ends 
               ((string= name "SHANNON-N") (values #'refrains::e-shannon nil))
               ((string= name "CONDITIONAL") (values #'refrains::conditional-entropy 2))
               ((string= name "COND-SH") (values #'refrains::kind-of-entropie-conditionnelle nil))
-              (t (error "entropy: unknown mode ~S, use shannon-2, shannon-n, shannon-e, conditional or cond-sh." mode)))
+              ((string= name "PIR") (values #'(lambda (d base test)
+                                                (nth-value 1 (refrains::markov-information d :test test :base base)))
+                                            2))
+              (t (error "entropy: unknown mode ~S, use shannon-2, shannon-n, shannon-e, conditional, cond-sh or pir." mode)))
       (let* ((n (length data))
              (size (refrains::window-size window n "entropy"))
              (pace (refrains::window-step step (max 1 (or size 1)) "entropy")))
@@ -242,6 +247,34 @@ a part of the window (1.0 by default: windows end to end). The last window ends 
             (mapcar #'(lambda (w) (float (funcall fn (subseq data (first w) (1+ (second w))) base test)))
                     (refrains::window-bounds n size pace))
             (float (funcall fn data base test)))))))
+
+(defgeneric information-dynamics (seq &key measure alpha forget test)
+  (:documentation "INFORMATION-DYNAMICS: the information dynamics of the sequence <seq> (Abdallah & Plumbley 2009), for a
+listener that learns it while listening, with a first-order Markov model: one value per element, according to :measure
+(a symbol of any package, a keyword or a string):
+surprise (default): -log2 p(x|z), the surprise of the element x after the previous one z;
+uncertainty: the entropy of the prediction made after z, before x;
+predictive-info: KL(p(Y|x) || p(Y|z)), what x tells about the next element Y;
+all: the list (surprise uncertainty predictive-info) for each element.
+In bits. The first element has no value (nil). The listener knows the alphabet of <seq> from the start: a new element
+has the surprise log2 n, n the number of distinct elements. :alpha (1 by default) smooths its probabilities; :forget
+(1 by default, <= 1) multiplies its counts at each element, to adapt to changes. :test: identity of the elements
+(equalp by default).
+It completes inner-dynamic: the surprise measures the gap to a prediction (it falls when a motif is recognized,
+rises at a rupture), inner-dynamic the novelty with respect to the whole memory.
+Reference: S. A. Abdallah & M. D. Plumbley, 'Information Dynamics and the Perception of Temporal Structure', in
+Connectionist Models of Behaviour and Cognition II, World Scientific, 2009, p. 179-190."))
+
+(defmethod information-dynamics ((seq t) &key (measure nil) (alpha 1) (forget 1.0) (test #'equalp))
+  (let* ((name (if measure (string-upcase (string measure)) "SURPRISE"))
+         (k (cond ((string= name "SURPRISE") 0)
+                  ((string= name "UNCERTAINTY") 1)
+                  ((string= name "PREDICTIVE-INFO") 2)
+                  ((string= name "ALL") nil)
+                  (t (error "information-dynamics: unknown measure ~S, use surprise, uncertainty, predictive-info or all."
+                            measure))))
+         (triples (refrains::information-dynamics-of seq :alpha alpha :forget forget :test test)))
+    (mapcar #'(lambda (v) (and v (if k (float (nth k v)) (mapcar #'float v)))) triples)))
 
 (defgeneric self-info (data elt &optional test)
   (:documentation "SELF-INFO: self-information of the element <elt>: -log2 of its frequency in <data>, nil if the element

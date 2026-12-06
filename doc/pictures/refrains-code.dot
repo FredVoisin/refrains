@@ -1,5 +1,5 @@
 graph "refrains-code" {
-/* generated with refrains:graph>dot, 27 Oct 2026 1:58:42 */
+/* generated with refrains:graph>dot, 6 Dec 2026 20:50:59 */
  graph [overlap="false", sep="+4"];
  graph [bgcolor=black];
  node [shape="ellipse", font=Helvetica, fontsize=12, color=white, fontcolor=white];
@@ -12,7 +12,6 @@ graph "refrains-code" {
  "graph-degree" -- "graph-nodes" [w=1, len=0.400000, label="0.4"];
  "dist-euclidean" -- "dist-jaccard-bin" [w=1, len=0.450000, label="0.45"];
  "graph-nodes" -- "graph>matrix" [w=1, len=0.450000, label="0.45"];
- "class-sym" -- "dist-edit" [w=1, len=0.520000, label="0.52"];
  "dist-edit" -- "motif-position" [w=1, len=0.520000, label="0.52"];
  "dist-jaccard-bin" -- "dist-set" [w=1, len=0.530000, label="0.53"];
  "motif-list" -- "motif-structure" [w=1, len=0.530000, label="0.53"];
@@ -20,6 +19,7 @@ graph "refrains-code" {
  "seq>abc" -- "seq>ly" [w=1, len=0.570000, label="0.57"];
  "dist-cityblock" -- "dist-euclidean" [w=1, len=0.580000, label="0.58"];
  "dist-graph" -- "graph-path" [w=1, len=0.590000, label="0.59"];
+ "class-sym" -- "dist-edit" [w=1, len=0.600000, label="0.6"];
  "dist-hamming" -- "dist-jaccard-bin" [w=1, len=0.600000, label="0.6"];
  "graph-dendrogram" -- "graph-nodes" [w=1, len=0.600000, label="0.6"];
  "mark-structure" -- "motif-list" [w=1, len=0.610000, label="0.61"];
@@ -28,34 +28,35 @@ graph "refrains-code" {
  "filt-extrema" -- "filt-median" [w=1, len=0.650000, label="0.65"];
  "filt-extrema" -- "filt-function" [w=1, len=0.670000, label="0.67"];
  "graph-dendrogram" -- "graph-span" [w=1, len=0.670000, label="0.67"];
+ "entropy" -- "information-dynamics" [w=1, len=0.680000, label="0.68"];
  "num>alpha" -- "num>base" [w=1, len=0.690000, label="0.69"];
- "class-sym" -- "graph-part" [w=1, len=0.700000, label="0.7"];
  "histogram" -- "self-info" [w=1, len=0.700000, label="0.7"];
  "dendrogram>dot" -- "graph>dot" [w=1, len=0.710000, label="0.71"];
  "exsample" -- "filt-quantize" [w=1, len=0.710000, label="0.71"];
+ "class-sym" -- "graph-part" [w=1, len=0.740000, label="0.74"];
  "dendrogram>dot" -- "graph-leaves" [w=1, len=0.760000, label="0.76"];
  "dist-edit" -- "help" [w=1, len=0.760000, label="0.76"];
- "read-text" -- "separate" [w=1, len=0.760000, label="0.76"];
  "dist-cityblock" -- "dist-structure" [w=1, len=0.770000, label="0.77"];
  "num>alpha" -- "str>sym" [w=1, len=0.770000, label="0.77"];
- "class-num" -- "graph-part" [w=1, len=0.780000, label="0.78"];
+ "class-num" -- "class-sym" [w=1, len=0.780000, label="0.78"];
  "graph-length" -- "graph-nodes" [w=1, len=0.780000, label="0.78"];
  "inner-dynamic" -- "transcode" [w=1, len=0.780000, label="0.78"];
- "read-text" -- "write-list" [w=1, len=0.780000, label="0.78"];
  "list>sym" -- "num>alpha" [w=1, len=0.790000, label="0.79"];
+ "read-text" -- "separate" [w=1, len=0.790000, label="0.79"];
  "dist-euclidean" -- "graph>matrix" [w=1, len=0.800000, label="0.8"];
- "entropy" -- "filt-mean" [w=1, len=0.800000, label="0.8"];
  "list>sym" -- "write-list" [w=1, len=0.800000, label="0.8"];
+ "read-text" -- "write-list" [w=1, len=0.800000, label="0.8"];
  "dist-jaccard-bin" -- "morph-seq" [w=1, len=0.810000, label="0.81"];
+ "entropy" -- "filt-mean" [w=1, len=0.820000, label="0.82"];
  "dist-jaccard-bin" -- "motif-group" [w=1, len=0.830000, label="0.83"];
  "filt-repeat" -- "motif-group" [w=1, len=0.830000, label="0.83"];
  "filt-repeat" -- "transcode" [w=1, len=0.830000, label="0.83"];
  "doc" -- "help" [w=1, len=0.840000, label="0.84"];
- "entropy" -- "self-info" [w=1, len=0.840000, label="0.84"];
  "alpha>num" -- "dist-edit" [w=1, len=0.850000, label="0.85"];
  "mark-position" -- "motif-group" [w=1, len=0.850000, label="0.85"];
  "display-list" -- "list>sym" [w=1, len=0.860000, label="0.86"];
  "filt-repeat" -- "self-info" [w=1, len=0.860000, label="0.86"];
+ "display-list" -- "filt-median" [w=1, len=0.870000, label="0.87"];
  "graph>dot" -- "seq>plot" [w=1, len=0.870000, label="0.87"];
  "filt-extrema" -- "filt-noise" [w=1, len=0.880000, label="0.88"];
  "filt-lowpass" -- "motif-group" [w=1, len=0.880000, label="0.88"];

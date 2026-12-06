@@ -1,5 +1,5 @@
 graph "refrains-names" {
-/* generated with refrains:graph>dot, 27 Oct 2026 1:38:28 */
+/* generated with refrains:graph>dot, 6 Dec 2026 20:50:56 */
  graph [overlap="false", sep="+4"];
  graph [bgcolor=black];
  node [shape="ellipse", font=Helvetica, fontsize=12, color=white, fontcolor=white];
@@ -33,6 +33,7 @@ graph "refrains-names" {
  "class-sym" -- "list>sym" [w=1, len=0.440000, label="0.44"];
  "dist-edit" -- "filt-median" [w=1, len=0.450000, label="0.45"];
  "filt-median" -- "filt-noise" [w=1, len=0.450000, label="0.45"];
+ "information-dynamics" -- "inner-dynamic" [w=1, len=0.450000, label="0.45"];
  "motif-group" -- "motif-list" [w=1, len=0.450000, label="0.45"];
  "dist-euclidean" -- "dist-multi-edit" [w=1, len=0.470000, label="0.47"];
  "motif-group" -- "motif-structure" [w=1, len=0.470000, label="0.47"];
@@ -58,7 +59,7 @@ graph "refrains-names" {
  "filt-function" -- "self-info" [w=1, len=0.690000, label="0.69"];
  "dist-graph" -- "entropy" [w=1, len=0.700000, label="0.7"];
  "dist-multi-edit" -- "exsample" [w=1, len=0.730000, label="0.73"];
+ "filt-function" -- "information-dynamics" [w=1, len=0.750000, label="0.75"];
  "num>base" -- "separate" [w=1, len=0.750000, label="0.75"];
- "class-num" -- "inner-dynamic" [w=1, len=0.770000, label="0.77"];
  "doc" -- "graph>dot" [w=1, len=0.780000, label="0.78"];
 }

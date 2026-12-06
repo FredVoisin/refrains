@@ -1,5 +1,5 @@
 graph "refrains-docstrings" {
-/* generated with refrains:graph>dot, 27 Oct 2026 1:38:29 */
+/* generated with refrains:graph>dot, 6 Dec 2026 20:50:57 */
  graph [overlap="false", sep="+4"];
  graph [bgcolor=black];
  node [shape="ellipse", font=Helvetica, fontsize=12, color=white, fontcolor=white];
@@ -26,30 +26,30 @@ graph "refrains-docstrings" {
  "dist-set" -- "dist-structure" [w=1, len=0.780000, label="0.78"];
  "dist-structure" -- "mark-structure" [w=1, len=0.780000, label="0.78"];
  "mark-structure" -- "motif-list" [w=1, len=0.780000, label="0.78"];
- "class-sym" -- "motif-position" [w=1, len=0.790000, label="0.79"];
  "doc" -- "str>sym" [w=1, len=0.790000, label="0.79"];
  "filt-function" -- "filt-quantize" [w=1, len=0.790000, label="0.79"];
  "alpha>num" -- "num>base" [w=1, len=0.800000, label="0.8"];
  "dendrogram>dot" -- "seq>ly" [w=1, len=0.800000, label="0.8"];
  "dist-jaccard-bin" -- "dist-set" [w=1, len=0.800000, label="0.8"];
- "entropy" -- "filt-function" [w=1, len=0.800000, label="0.8"];
  "filt-repeat" -- "mark-structure" [w=1, len=0.800000, label="0.8"];
  "mark-list" -- "mark-position" [w=1, len=0.810000, label="0.81"];
  "mark-list" -- "mark-structure" [w=1, len=0.810000, label="0.81"];
  "dist-edit" -- "morph-seq" [w=1, len=0.820000, label="0.82"];
  "filt-repeat" -- "histogram" [w=1, len=0.820000, label="0.82"];
  "graph-length" -- "graph-span" [w=1, len=0.820000, label="0.82"];
- "read-text" -- "separate" [w=1, len=0.820000, label="0.82"];
  "class-num" -- "filt-quantize" [w=1, len=0.830000, label="0.83"];
+ "class-sym" -- "motif-list" [w=1, len=0.830000, label="0.83"];
  "dendrogram>dot" -- "seq>plot" [w=1, len=0.830000, label="0.83"];
  "dist-cityblock" -- "dist-hamming" [w=1, len=0.830000, label="0.83"];
+ "entropy" -- "information-dynamics" [w=1, len=0.830000, label="0.83"];
  "filt-repeat" -- "motif-group" [w=1, len=0.830000, label="0.83"];
  "histogram" -- "list>sym" [w=1, len=0.830000, label="0.83"];
  "class-num" -- "dist-euclidean" [w=1, len=0.840000, label="0.84"];
  "class-num" -- "histogram" [w=1, len=0.840000, label="0.84"];
  "dist-multi-edit" -- "dist-structure" [w=1, len=0.840000, label="0.84"];
- "entropy" -- "seq>abc" [w=1, len=0.840000, label="0.84"];
+ "entropy" -- "filt-function" [w=1, len=0.840000, label="0.84"];
  "mark-list" -- "separate" [w=1, len=0.840000, label="0.84"];
+ "read-text" -- "separate" [w=1, len=0.840000, label="0.84"];
  "alpha>num" -- "graph-degree" [w=1, len=0.850000, label="0.85"];
  "filt-function" -- "filt-noise" [w=1, len=0.850000, label="0.85"];
  "graph-dendrogram" -- "graph-length" [w=1, len=0.850000, label="0.85"];
@@ -59,6 +59,7 @@ graph "refrains-docstrings" {
  "transcode" -- "write-list" [w=1, len=0.860000, label="0.86"];
  "dendrogram>dot" -- "graph-dendrogram" [w=1, len=0.870000, label="0.87"];
  "display-list" -- "list>sym" [w=1, len=0.870000, label="0.87"];
+ "entropy" -- "seq>abc" [w=1, len=0.870000, label="0.87"];
  "filt-lowpass" -- "filt-median" [w=1, len=0.870000, label="0.87"];
- "histogram" -- "inner-dynamic" [w=1, len=0.900000, label="0.9"];
+ "information-dynamics" -- "inner-dynamic" [w=1, len=0.880000, label="0.88"];
 }

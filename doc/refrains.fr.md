@@ -280,7 +280,8 @@ le [README](../README.md#if-the-system-refrains-is-not-found).
        dist-multi-edit, dist-structure, dist-graph, dist-set,
        dist-jaccard-bin
 ;;  3.3 QUANTIFIER : information propre, diversité
-       histogram, entropy, self-info, inner-dynamic, graph-length
+       histogram, entropy, self-info, inner-dynamic, information-dynamics,
+       graph-length
 ;;; 4. LIRE/ÉCRIRE des fichiers
        read-text, write-list, display-list, seq>plot, seq>abc, seq>ly, graph>dot,
        dendrogram>dot
@@ -1714,7 +1715,9 @@ Estimation de l'entropie d'un ensemble de données ou d'une séquence.
 - `shannon-e` : logarithme népérien ;
 - `conditional` : entropie conditionnelle H(xₜ₊₁ | xₜ), en base 2 ;
 - `cond-sh` : entropie des paires de symboles successifs divisée par 2, en
-  base n (expérimental).
+  base n (expérimental) ;
+- `pir` : taux d'information prédictive du modèle de Markov d'ordre 1, en
+  base 2 (Abdallah & Plumbley 2009).
 
 L'entropie de Shannon d'une suite aléatoire de deux symboles tend vers 1.0.
 Elle vaut 1 quand les symboles sont exactement — et globalement —
@@ -1742,6 +1745,19 @@ ne tient pas compte de leur disposition. Les deux autres modes regardent les
   longueur de la suite plutôt que par le nombre de paires, ce qui l'écarte un
   peu de l'entropie des paires sur des suites courtes.
 
+Le mode `pir` mesure autre chose que l'incertitude : le **taux d'information
+prédictive** (PIR) d'Abdallah & Plumbley (2009), H(P²) − H(P), P la matrice
+des transitions estimée sur la suite. C'est l'information que le présent
+apporte sur l'avenir quand on connaît le passé. Il est nul pour une suite
+parfaitement prévisible (`abcabc…`) comme pour une suite aléatoire, et maximal
+entre les deux : une mesure de l'« intérêt » d'une suite, entre la répétition
+et le bruit. Les états sont pesés par la distribution stationnaire de P, comme
+chez Abdallah & Plumbley, ce qui rend le PIR toujours positif ou nul ; la ligne
+d'un symbole jamais suivi de rien (vu seulement à la fin) est remplacée par la
+fréquence des symboles, comme si la suite repartait. Voir aussi
+[`information-dynamics`](#information-dynamics-seq-key-measure-alpha-forget-test),
+la même information, événement par événement.
+
 `:window` et `:step` suivent l'évolution de l'entropie le long de la
 séquence : l'entropie de chaque fenêtre est renvoyée, dans une liste. Ils se
 décrivent comme pour les filtres (voir les fenêtres, en 1.2) ; par défaut,
@@ -1758,6 +1774,9 @@ une liste de flottants).
 (entropy '(a b a b a b) :mode :conditional)    ;=> 0.0
 (entropy '(a a b b) :mode :conditional)        ;=> 0.66666675
 (entropy '(a b a b a b) :mode :cond-sh)        ;=> 0.5141604
+(entropy '(a b c a b c a b c) :mode :pir)      ;=> 0.0   ; prévisible
+(entropy '(a b a c a d a e f g h a b a c a k a m n o) :mode :pir)
+;=> 0.489035
 (entropy '(a b a b a a a a) :window 1/4)       ;=> (1.0 1.0 0.0 0.0)
 (entropy '(a b a b a a a a) :window 4 :step 1/2)
 ;=> (1.0 0.8112781 0.0)   ; abab, abaa, aaaa
@@ -1797,6 +1816,56 @@ la séquence ne sont pas renvoyées.
 ```lisp
 (inner-dynamic '(a b a c a d a e))   ;=> (34 24 25 125 17 145 10 154)
 ```
+
+#### `information-dynamics (seq &key measure alpha forget test)`
+
+La dynamique de l'information d'une séquence, événement par événement, pour un
+auditeur qui l'apprend en l'écoutant (Abdallah & Plumbley 2009). L'auditeur
+suit la séquence avec un modèle de Markov d'ordre 1 qu'il apprend au fur et à
+mesure : à chaque élément x, venu après z, il mesure avec le modèle appris
+jusque-là, puis apprend la transition de z à x. Une valeur par élément, en
+bits, selon `:measure` (un symbole de n'importe quel paquet, un mot-clé ou une
+chaîne) :
+
+- `surprise` (par défaut) : −log₂ p(x|z), la surprise de x après z ;
+- `uncertainty` : l'entropie de la prédiction faite après z, avant x ;
+- `predictive-info` : KL(p(Y|x) ‖ p(Y|z)), ce que x apprend sur l'élément
+  suivant Y ;
+- `all` : la liste (surprise incertitude info-prédictive) de chaque élément.
+
+Le premier élément n'a pas de valeur (`nil`) : rien ne le précède. L'auditeur
+connaît dès le départ l'alphabet de la séquence : un élément nouveau a la
+surprise log₂ n, n le nombre d'éléments distincts. `:alpha` (1 par défaut)
+lisse ses probabilités : au début, tout est possible ; plus il est petit, plus
+l'auditeur se fie à ce qu'il a entendu. `:forget` (1 par défaut, au plus 1)
+multiplie ses comptes à chaque élément : en dessous de 1, il oublie peu à peu et
+s'adapte aux changements. `:test` est l'identité des éléments (`#'equalp` par
+défaut).
+
+Elle complète `inner-dynamic`, le profil d'énergie d'Aralla, qui est aussi une
+valeur par élément : `inner-dynamic` mesure la nouveauté par rapport à toute la
+mémoire, la surprise l'écart à une prédiction. Sur la séquence de l'exemple
+ci-dessous, `inner-dynamic` marque fortement le *retour* de `a b` (3218), alors
+que la surprise *tombe* à 1 bit quand le motif `a b a c` est reconnu, puis
+remonte à plus de 6 bits sur `k` et `m`, qui rompent le motif.
+
+```lisp
+(information-dynamics '(a b a c a d a e f g h a b a c a k a m n o) :alpha 0.1)
+;=> (NIL 3.5849626 3.5849626 4.4594316 3.5849626 4.9999995 3.5849626 5.3923173
+;    3.5849626 3.5849626 3.5849626 3.5849626 2.2410078 1.0 2.4947643 1.0 6.1699247
+;    3.5849626 6.357552 3.5849626 3.5849626)
+(inner-dynamic '(a b a c a d a e f g h a b a c a k a m n o))
+;=> (126 103 107 542 102 735 99 913 1204 78 64 3218 1034 40 153 30 4279 21 1318
+;    7279 6)
+(information-dynamics '(a b a c a b a c) :alpha 0.1 :measure :uncertainty)
+;=> (NIL 1.5849626 1.5849626 0.7732284 1.5849626 1.2145405 0.7732284 1.0961392)
+```
+
+Référence : S. A. Abdallah & M. D. Plumbley, « Information Dynamics and the
+Perception of Temporal Structure », dans Mayor, Ruh & Plunkett (éd.),
+*Connectionist Models of Behaviour and Cognition II*, World Scientific, 2009,
+p. 179-190. Les fonctions viennent de neuromuse (`src/maths.lisp`), qui donne
+les mêmes valeurs, en nats.
 
 #### `graph-length (graph)`
 
@@ -2276,7 +2345,7 @@ rougequeue noir).
 
 ## Liste des fonctions
 
-La liste des 58 fonctions exportées, avec leurs arguments et leur docstring, est
+La liste des 59 fonctions exportées, avec leurs arguments et leur docstring, est
 dans
 [refrains-fonctions.fr.md](refrains-fonctions.fr.md).
 

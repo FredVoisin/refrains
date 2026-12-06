@@ -30,7 +30,8 @@
   (let ((*standard-output* (make-broadcast-stream)))
     ;; help printed every similarity score and returned nil
     (is (member 'graph-span (help 'graph)))
-    (is (equal '(entropy) (help :entropy)))
+    ;; information-dynamics mentions the entropy of the prediction
+    (is (equal '(entropy information-dynamics) (help :entropy)))
     (is (null (help 'zzzzzz)))
     (is (every #'symbolp (help "distance")))
     ;; doc from another package: 'dist-edit was cl-user::dist-edit (nil)

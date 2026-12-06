@@ -28,6 +28,22 @@ refrains 0.0.1 starts from fv-morphologie 1.4.0, and the versions below it
 
 ### Added
 
+- **Information dynamics** (Abdallah & Plumbley 2009), ported from neuromuse
+  (`src/maths.lisp`), which gives the same values, in nats:
+  `information-dynamics`, one value per element for a listener that learns
+  the sequence while listening, with a first-order Markov model: `:measure`
+  `surprise` (by default), `uncertainty`, `predictive-info` or `all`, in
+  bits, `nil` for the first element; `:alpha` smooths the probabilities,
+  `:forget` makes the listener forget. It completes `inner-dynamic`: the
+  surprise falls when a motif is recognized and rises at a rupture, where
+  `inner-dynamic` marks the novelty with respect to the whole memory.
+- `entropy` mode `pir`: the predictive information rate H(P²) − H(P) of the
+  first-order Markov model, 0 for a periodic sequence as for a random one,
+  maximal between the two, with `:window` and `:step` like the other modes.
+  The states are weighted by the stationary distribution (computed on the
+  lazy chain (P + I)/2, so that it converges also for a periodic P), which
+  makes it >= 0; the row of a symbol never followed by anything is replaced
+  by the frequencies of the symbols.
 - `entropy` mode `conditional`: the conditional entropy H(x(t+1) | x(t)),
   in base 2, 0 for a periodic sequence. The mode `cond-sh` is documented
   for what it computes: the entropy of the pairs of successive elements

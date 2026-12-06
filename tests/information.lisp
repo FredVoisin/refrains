@@ -115,3 +115,42 @@
   (is (equal '((b 2.0) (c 2.0) (a 1.0)) (self-info '(a b a c) nil)))
   (is (equal '("The" "the" "cat") (mapcar #'first (self-info '("The" "the" "cat") nil #'equal))))
   (is (approx= 0 (self-info '(a a a) 'a))))
+
+(test markov-information
+  ;; the entropy rate is the conditional entropy, even when a symbol is seen only at the end
+  (dolist (d (list (loop repeat 30 append '(a b c))
+                   (append (loop repeat 20 append '(a b)) '(c))
+                   '(a b a c a d a e f g h a b a c a k a m n o)))
+    (is (approx= (refrains::conditional-entropy d) (refrains::markov-information d))))
+  ;; PIR: 0 for a cycle, positive between repetition and noise
+  (is (approx= 0 (nth-value 1 (refrains::markov-information (loop repeat 30 append '(a b c))))))
+  (is (approx= 0.4890 (nth-value 1 (refrains::markov-information '(a b a c a d a e f g h a b a c a k a m n o)))
+               1e-3))
+  ;; a periodic chain (a -> b or c -> a): the iteration of P oscillates, the PIR was wrong
+  (is (approx= 0 (nth-value 1 (refrains::markov-information '(a b a c a b a c a b a c)))))
+  ;; never negative, even on short sequences
+  (let ((*random-state* (seeded-random-state 1)))
+    (is (loop repeat 50
+              always (>= (nth-value 1 (refrains::markov-information (loop repeat (+ 3 (random 20)) collect (random 4))))
+                         0))))
+  (is (approx= 0 (entropy (loop repeat 30 append '(a b c)) :mode :pir)))
+  (is (= 2 (length (entropy (loop repeat 20 append '(a b c d)) :mode "pir" :window 1/2)))))
+
+(test information-dynamics
+  (let* ((d '(a b a c a d a e f g h a b a c a k a m n o))
+         (s (information-dynamics d :alpha 0.1)))
+    ;; one value per element, none for the first
+    (is (= (length d) (length s)))
+    (is (null (first s)))
+    ;; a new symbol: log2 of the size of the alphabet (12 distinct elements)
+    (is (approx= (log 12 2) (second s) 1e-2))
+    ;; the motif a b a c is recognized: the surprise falls to about 1 bit, then rises on k and m
+    (is (< (nth 13 s) 1.1))
+    (is (< (nth 15 s) 1.1))
+    (is (> (nth 16 s) 6))
+    (is (> (nth 18 s) 6))
+    ;; the other measures, and all of them
+    (is (every #'numberp (rest (information-dynamics d :measure :uncertainty))))
+    (is (every #'numberp (rest (information-dynamics d :measure "predictive-info"))))
+    (is (equal (mapcar #'first (rest (information-dynamics d :measure :all :alpha 0.1))) (rest s)))
+    (signals error (information-dynamics d :measure :unknown))))
