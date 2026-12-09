@@ -18,7 +18,7 @@ url: "https://github.com/FredVoisin/refrains"
 # Code: GPL-3.0-only. The documentation in doc/ is under CC-BY-4.0 (see doc/LICENSE).
 license: GPL-3.0-only
 version: "0.2.1"
-date-released: "2026-10-24"
+date-released: "2026-12-09"
 keywords:
   - Common Lisp
   - morphological analysis
