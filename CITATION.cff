@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "refrains"
+abstract: >-
+  Experimental Common Lisp tools for the morphological analysis of musical
+  transcriptions and other symbolic sequences: segmentation, motif search,
+  classification, and measures of repetition and difference. Continuation of
+  fv-morphologie, itself derived from the Morphologie library for OpenMusic
+  (Ircam) and PWGL.
+authors:
+  - family-names: Voisin
+    given-names: Frédéric
+    website: "https://fredvoisin.com"
+    orcid: "https://orcid.org/0000-0002-7879-5304"
+repository-code: "https://github.com/FredVoisin/refrains"
+url: "https://github.com/FredVoisin/refrains"
+# Code: GPL-3.0-only. The documentation in doc/ is under CC-BY-4.0 (see doc/LICENSE).
+license: GPL-3.0-only
+version: "0.2.1"
+date-released: "2026-10-24"
+keywords:
+  - Common Lisp
+  - morphological analysis
+  - musical transcription
+  - segmentation
+  - motif search
+  - classification
