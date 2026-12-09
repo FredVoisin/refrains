@@ -1,5 +1,6 @@
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25022717.svg)](https://doi.org/10.5281/zenodo.25022717) [![ORCID iD](https://orcid.org/sites/default/files/images/orcid_16x16.png)](https://orcid.org/0000-0002-7879-5304)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25022717.svg)](https://doi.org/10.5281/zenodo.25022717) 
+[![ORCID](https://img.shields.io/badge/ORCID-0000--0002--7879--5304-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0002-7879-5304)
 
 
 # refrains
